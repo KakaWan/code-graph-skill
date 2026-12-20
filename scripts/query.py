@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """
 code-graph query.py - retrieve a small subgraph from .code-graph/graph.json.
 

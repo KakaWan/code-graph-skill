@@ -36,7 +36,7 @@
   </g>
   <!-- 右侧文字 -->
   <text x="660" y="280" font-family="Segoe UI, -apple-system, Arial, sans-serif" font-size="88" font-weight="600" fill="#e6edf3">code-graph</text>
-  <text x="662" y="352" font-family="Segoe UI, -apple-system, Arial, sans-serif" font-size="38" fill="#8b949e">Project structure graphs for Claude Code</text>
+  <text x="662" y="352" font-family="Segoe UI, -apple-system, Arial, sans-serif" font-size="38" fill="#8b949e">Project structure graphs for AI</text>
   <text x="662" y="416" font-family="Segoe UI, -apple-system, Arial, sans-serif" font-size="30" fill="#6e7681">Search small subgraphs instead of reading source code</text>
   <text x="662" y="490" font-family="Segoe UI, -apple-system, Arial, sans-serif" font-size="28" fill="#58a6ff">100% local · incremental · zero third-party dependencies</text>
 </svg>

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
+# SPDX-License-Identifier: LicenseRef-MITNC-1.0
 """
 code-graph update.py - incremental project structure graph builder.
 
@@ -43,7 +44,7 @@ MAX_SIG_LEN = 120
 MAX_COMMENT_LEN = 240
 
 SKIP_DIRS = {
-    ".git", ".hg", ".svn", ".idea", ".vscode", ".trae", ".claude",
+    ".git", ".hg", ".svn", ".idea", ".vscode", ".trae", ".agents", ".agent", ".gemini", ".cursor", ".codex", ".windsurf",
     "build", "out", "dist", "target", "node_modules", "venv", ".venv",
     "__pycache__", ".gradle", ".cache", ".code-graph", "Pods", "DerivedData",
     "captures", ".externalNativeBuild", ".cxx", ".jdks", ".kotlin", ".js",

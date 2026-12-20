@@ -24,16 +24,15 @@ description: "项目结构图系统：哈希增量生成/更新模块-文件-类
 
 - 会话开始或恢复时：先更新图并读 `index.md`（了解项目结构，替代扫描源码）。
 - 接到修改/理解任务时：`query.py` 检索相关符号，读小子图 + 模块分片。
-- 手动触发：在任意项目里直接输入 `/code-graph`（全局部署后即出现在斜杠命令菜单），立即执行更新协议并刷新图数据。
+- 手动触发：在支持斜杠命令或显式技能调用的 AI 工具中输入 `/code-graph`（或直接指定调用 `code-graph` 技能），立即执行更新协议并刷新图数据。
 - 只读图，不读源码——除非图信息不足（签名/调用链无法回答需求时再按需读目标文件）。
 
 ## 更新协议（调用时自动增量）
 
-1. 运行更新脚本（Windows 用 `python`，其他用 `python3`）。skill 已全局部署，直接引用全局路径：
+1. 运行本 skill 目录（即本 `SKILL.md` 所在目录，记为 `<skill-dir>`）下的更新脚本（Windows 用 `python`，其他系统用 `python3`）：
 
    ```bash
-   python ~/.claude/skills/code-graph/scripts/update.py --root <项目根>
-   # Windows: python %USERPROFILE%\.claude\skills\code-graph\scripts\update.py --root <项目根>
+   python <skill-dir>/scripts/update.py --root <项目根>
    ```
 
 2. 脚本输出 JSON 报告：`changed`（新增/修改文件）、`deleted`（删除文件）、模块/符号统计；并自动在 `.code-graph/` 内重新生成 `code-graph.html`（`htmlViewer` 字段为路径，可用 `--no-html` 跳过）。
@@ -46,7 +45,7 @@ description: "项目结构图系统：哈希增量生成/更新模块-文件-类
 
 ## 检索协议
 
-1. 定位：`python ~/.claude/skills/code-graph/scripts/query.py --root <项目根> <关键词>`
+1. 定位：`python <skill-dir>/scripts/query.py --root <项目根> <关键词>`
    输出命中符号：签名、文件、行号、调用/被调用、所属模块分片路径。
 2. 细读：打开 `.code-graph/modules/<id>.md` 对应段（签名/调用链/职责摘要）。
 3. 兜底：以上仍不足时，才读 `file:` 标注的源码文件（定位精确，局部小读）。
@@ -68,7 +67,7 @@ description: "项目结构图系统：哈希增量生成/更新模块-文件-类
 - 工具栏三个勾选项（箭头 / 孤立节点 / 弹性拉近）鼠标悬停均显示用途说明（原生 tooltip）。
 - Canvas 渲染 + 网格加速力导向模拟，数千节点可流畅交互。
 
-手动重新生成（不重新扫描源码）：`python %USERPROFILE%\.claude\skills\code-graph\scripts\render_html.py --root <项目根>`（同样输出到 `.code-graph/` 内）。整个 `.code-graph/` 是生成物目录，建议整体加入 `.gitignore`。
+手动重新生成（不重新扫描源码）：`python <skill-dir>/scripts/render_html.py --root <项目根>`（同样输出到 `.code-graph/` 内）。整个 `.code-graph/` 是生成物目录，建议整体加入 `.gitignore`。
 
 ## 修改代码后
 
@@ -87,6 +86,6 @@ description: "项目结构图系统：哈希增量生成/更新模块-文件-类
 
 ## 即插即用
 
-本 skill 已**全局部署**在 `~/.claude/skills/code-graph/`（Windows: `%USERPROFILE%\.claude\skills\code-graph\`），对所有项目自动可用，无需每个项目复制——这与项目代码完全无关，是独立的通用基础设施。唯一要求：Python 3.8+（无第三方包）。
+将本 skill 目录放入所用 AI 工具支持的全局技能目录（如 `~/.agents/skills/code-graph/`，Windows 下为 `%USERPROFILE%\.agents\skills\code-graph\`，或对应 AI 工具指定的全局 `skills/` 目录），即可对所有项目自动可用，无需每个项目复制——这与项目代码完全无关，是独立的通用基础设施。唯一要求：Python 3.8+（无第三方包）。
 
-图生成物 `.code-graph/` 存于各项目根，是否提交版本控制由项目自行决定。如某项目需要独立副本（如团队共享或离线环境），把该目录复制到项目 `.claude/skills/` 下即可。
+图生成物 `.code-graph/` 存于各项目根，是否提交版本控制由项目自行决定。如某项目需要独立副本（如团队共享或离线环境），把本目录复制到项目工作区的技能目录（如 `.agents/skills/code-graph/` 或对应工具的项目级 `skills/` 目录）下即可。

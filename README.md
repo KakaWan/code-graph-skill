@@ -18,11 +18,11 @@
 
 ## 这是什么
 
-让 Claude 理解一个陌生项目，常规做法是把源码塞进上下文——项目一大就超 token。code-graph 反过来：
+让 AI 理解一个陌生项目，常规做法是把源码塞进上下文——项目一大就超 token。code-graph 反过来：
 
 1. 先把项目结构解析成一张图（模块依赖、文件关系、函数调用）；
 2. 存到项目路径（`--root` 指向的目录）下的 `.code-graph/`；
-3. Claude 理解项目时先读图、按关键词检索小子图，只在图信息不够时局部读源码。
+3. AI 理解项目时先读图、按关键词检索小子图，只在图信息不够时局部读源码。
 
 图生成的同时附带一个自包含的 `code-graph.html`：双击用浏览器打开，就能直接查看模块、文件、函数之间的依赖结构，不需要服务器或任何工具。
 
@@ -55,42 +55,43 @@
 
 ## 安装
 
-需要 [Claude Code](https://docs.anthropic.com/zh-CN/docs/claude-code/setup)。把本仓库的 `SKILL.md` 和 `scripts/` 放到 Claude 的全局技能目录：
+适用于任何支持 Skill（`SKILL.md`）的 AI 编程工具或智能体。把本仓库（含 `SKILL.md` 和 `scripts/`）放到你所使用的 AI 工具的技能目录（例如通用的 `~/.agents/skills/`、项目级 `.agents/skills/`，或该工具指定的 `skills/` 目录）：
 
 ```bash
-# macOS / Linux
+# macOS / Linux（以通用全局技能目录 ~/.agents/skills 为例，可替换为所用 AI 工具的 skills 目录）
 git clone https://github.com/<your-name>/code-graph-skill.git
-mkdir -p ~/.claude/skills
-cp -r code-graph-skill ~/.claude/skills/code-graph
+mkdir -p ~/.agents/skills
+cp -r code-graph-skill ~/.agents/skills/code-graph
 ```
 
 ```powershell
-# Windows (PowerShell)
+# Windows (PowerShell)（以通用全局技能目录为例，可替换为所用 AI 工具的 skills 目录）
 git clone https://github.com/<your-name>/code-graph-skill.git
-Copy-Item -Recurse code-graph-skill "$env:USERPROFILE\.claude\skills\code-graph"
+New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.agents\skills" | Out-Null
+Copy-Item -Recurse code-graph-skill "$env:USERPROFILE\.agents\skills\code-graph"
 ```
 
-装好后是**全局技能**，对所有项目自动生效，每个项目不用重复复制。唯一要求：Python 3.8+，无任何第三方包。
+装到全局技能目录后对所有项目自动生效，每个项目不用重复复制；也可放入单个项目的技能目录（如 `.agents/skills/code-graph`）随项目共享。唯一要求：Python 3.8+，无任何第三方包。
 
 ## 使用方法
 
-日常不需要手动操作：Claude Code 在会话开始、接到代码修改/理解任务时会自动调用本技能（先更新图，再按关键词检索，图信息不足时才读源码）。
+日常不需要手动操作：支持 Skill 的 AI 工具在会话开始、接到代码修改/理解任务时会自动调用本技能（先更新图，再按关键词检索，图信息不足时才读源码）。
 
-也可以直接在输入框敲 `/code-graph` 手动调用（全局部署后即出现在斜杠命令菜单），执行更新协议、刷新图数据。
+也可以在支持技能斜杠命令的输入框敲 `/code-graph`（或直接提示 AI 调用 `code-graph` 技能）手动触发，执行更新协议、刷新图数据。
 
 也可以直接跑脚本：
 
 ```bash
+# <skill-dir> 为本技能安装目录，例如 ~/.agents/skills/code-graph
 # 更新图（增量。Windows 用 python，其他用 python3）
-python ~/.claude/skills/code-graph/scripts/update.py --root <项目路径>
-# Windows: python %USERPROFILE%\.claude\skills\code-graph\scripts\update.py --root <项目路径>
+python <skill-dir>/scripts/update.py --root <项目路径>
 
 # 按关键词检索
-python ~/.claude/skills/code-graph/scripts/query.py --root <项目路径> <关键词>
+python <skill-dir>/scripts/query.py --root <项目路径> <关键词>
 
 # 按文件检索 / 机器可读输出
-python ~/.claude/skills/code-graph/scripts/query.py --root <项目路径> --file src/main.kt
-python ~/.claude/skills/code-graph/scripts/query.py --root <项目路径> <关键词> --json
+python <skill-dir>/scripts/query.py --root <项目路径> --file src/main.kt
+python <skill-dir>/scripts/query.py --root <项目路径> <关键词> --json
 ```
 
 `update.py` 每次运行后会自动重新生成 `.code-graph/code-graph.html`，双击即可浏览：
@@ -117,7 +118,7 @@ python ~/.claude/skills/code-graph/scripts/query.py --root <项目路径> <关�
                                        └── code-graph.html  自包含可视化
 ```
 
-Claude 理解项目时：先读 `index.md` 了解结构 → 按任务关键词跑 `query.py` 拿到小子图 → 只在图信息不足时按 `file:` 定位读目标文件。语义摘要（模块职责）由 AI 写入 `modules/<id>.md`，可手动维护。
+AI 理解项目时：先读 `index.md` 了解结构 → 按任务关键词跑 `query.py` 拿到小子图 → 只在图信息不足时按 `file:` 定位读目标文件。语义摘要（模块职责）由 AI 写入 `modules/<id>.md`，可手动维护。
 
 ## 限制
 
@@ -134,7 +135,7 @@ Claude 理解项目时：先读 `index.md` 了解结构 → 按任务关键词�
 它是生成物，通常不需要提交，建议加入 `.gitignore`。
 
 **改了代码，图不更新？**
-下次运行 `update.py` 时自动哈希检测、增量更新（Claude Code 会话中会自动触发）；也可以在改动完成后手动跑一次立即同步。
+下次运行 `update.py` 时自动哈希检测、增量更新（AI 会话调用本技能时会自动触发）；也可以在改动完成后手动跑一次立即同步。
 
 **项目不是 Python 写的，能用吗？**
 能。Kotlin / Java / Python / TypeScript（含 JS）/ Go 会解析类、函数与调用链；其他语言（C/C++/Rust/Swift 等）退化为文件级结构（无符号、无调用链），图依然能生成。

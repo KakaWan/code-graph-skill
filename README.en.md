@@ -6,7 +6,7 @@
 
 <p align="center">
   Builds a four-level structure graph (module → file → class → function) of your project
-  and lets Claude query small subgraphs by keyword instead of reading source code.
+  and lets AI agents query small subgraphs by keyword instead of reading source code.
   <br>
   <b>Everything runs locally</b>: scanning, parsing, querying and visualization never touch the network,
   code never leaves your machine, zero third-party dependencies.
@@ -20,12 +20,12 @@
 
 ## What it is
 
-The usual way to help Claude understand an unfamiliar project is to stuff the source code into context —
+The usual way to help an AI understand an unfamiliar project is to stuff the source code into context —
 which blows the token budget on large projects. code-graph does the opposite:
 
 1. Parse the project into a graph (module dependencies, file relations, function calls);
 2. Store it in `.code-graph/` at the project path (the directory passed to `--root`);
-3. Claude reads the graph first, queries small subgraphs by keyword, and only reads source files
+3. The AI reads the graph first, queries small subgraphs by keyword, and only reads source files
    when the graph isn't enough.
 
 The graph comes with a self-contained `code-graph.html` — double-click it to browse the module,
@@ -61,46 +61,46 @@ Generated `.code-graph/` directory (hash manifest + graph data + module slices +
 
 ## Installation
 
-Requires [Claude Code](https://docs.anthropic.com/en/docs/claude-code/setup). Put the `SKILL.md` and `scripts/` from this repo into Claude's global skills directory:
+Works with any AI coding assistant or agent that supports skills (`SKILL.md`). Copy this repo (including `SKILL.md` and `scripts/`) into your AI tool's global or project skills directory (for example, `~/.agents/skills/`, `<project>/.agents/skills/`, or your tool's `skills/` directory):
 
 ```bash
-# macOS / Linux
+# macOS / Linux (example using universal ~/.agents/skills; replace with your AI tool's skills dir if different)
 git clone https://github.com/<your-name>/code-graph-skill.git
-mkdir -p ~/.claude/skills
-cp -r code-graph-skill ~/.claude/skills/code-graph
+mkdir -p ~/.agents/skills
+cp -r code-graph-skill ~/.agents/skills/code-graph
 ```
 
 ```powershell
 # Windows (PowerShell)
 git clone https://github.com/<your-name>/code-graph-skill.git
-Copy-Item -Recurse code-graph-skill "$env:USERPROFILE\.claude\skills\code-graph"
+New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.agents\skills" | Out-Null
+Copy-Item -Recurse code-graph-skill "$env:USERPROFILE\.agents\skills\code-graph"
 ```
 
-Once installed it's a **global skill**: available to every project automatically, no per-project setup.
+Installed globally, it is available to every project automatically with no per-project setup (or place it in `<project>/.agents/skills/code-graph` for a project-local copy).
 The only requirement is Python 3.8+, no third-party packages.
 
 ## Usage
 
-No manual steps for daily use: Claude Code invokes the skill automatically at session start and
+No manual steps for daily use: your AI agent invokes the skill automatically at session start and
 when it gets a code task (update the graph first, then query by keyword, read source only when
 the graph isn't enough).
 
-You can also type `/code-graph` in the input box to invoke it manually (it shows up in the
-slash-command menu once deployed globally) — this runs the update protocol and refreshes the graph.
+You can also type `/code-graph` (in tools that support skill slash commands) or ask your AI tool to invoke `code-graph` manually — this runs the update protocol and refreshes the graph.
 
 You can also run the scripts directly:
 
 ```bash
+# <skill-dir> is where code-graph is installed, e.g. ~/.agents/skills/code-graph
 # Update the graph (incremental). Use python on Windows, python3 elsewhere
-python ~/.claude/skills/code-graph/scripts/update.py --root <project-path>
-# Windows: python %USERPROFILE%\.claude\skills\code-graph\scripts\update.py --root <project-path>
+python <skill-dir>/scripts/update.py --root <project-path>
 
 # Search by keyword
-python ~/.claude/skills/code-graph/scripts/query.py --root <project-path> <keyword>
+python <skill-dir>/scripts/query.py --root <project-path> <keyword>
 
 # Search by file / machine-readable output
-python ~/.claude/skills/code-graph/scripts/query.py --root <project-path> --file src/main.kt
-python ~/.claude/skills/code-graph/scripts/query.py --root <project-path> <keyword> --json
+python <skill-dir>/scripts/query.py --root <project-path> --file src/main.kt
+python <skill-dir>/scripts/query.py --root <project-path> <keyword> --json
 ```
 
 Every `update.py` run regenerates `.code-graph/code-graph.html` — double-click to explore:
@@ -127,7 +127,7 @@ source scan ──► lexical static parsing (classes / functions / call relatio
                                                                      └── code-graph.html    self-contained visualization
 ```
 
-When Claude needs to understand the project, it reads `index.md` first, then runs `query.py` with
+When the AI needs to understand the project, it reads `index.md` first, then runs `query.py` with
 task keywords to get small subgraphs, and only opens source files by `file:` location when the graph
 isn't enough. Semantic summaries (module responsibilities) are written by the AI into `modules/<id>.md`
 and can be maintained by hand.
@@ -147,7 +147,7 @@ See `SKILL.md` for details.
 It's generated output — usually no. Add it to `.gitignore`.
 
 **I changed the code, the graph is stale?**
-The next `update.py` run detects changes by hash and updates incrementally (triggered automatically in Claude Code sessions); you can also run it manually right after a bigger change.
+The next `update.py` run detects changes by hash and updates incrementally (triggered automatically when the skill is invoked in an AI session); you can also run it manually right after a bigger change.
 
 **My project isn't written in Python — will it still work?**
 Yes. Kotlin / Java / Python / TypeScript (incl. JS) / Go get full class/function/call-chain parsing; other languages (C/C++/Rust/Swift etc.) fall back to file-level structure (no symbols, no call edges) — the graph is still generated.
