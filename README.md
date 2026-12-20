@@ -144,4 +144,4 @@ Claude 理解项目时：先读 `index.md` 了解结构 → 按任务关键词�
 
 ## License
 
-[Apache-2.0](LICENSE)
+[MITNC-1.0](LICENSE)
