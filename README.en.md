@@ -157,4 +157,4 @@ Just Python 3.8+ (standard library only, no third-party packages).
 
 ## License
 
-[Apache-2.0](LICENSE)
+[MITNC-1.0](LICENSE)
